@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>OWIS Panel</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem}
+  button{padding:.6rem 1rem;font-size:1rem;margin:.25rem .25rem .25rem 0}
+</style>
+</head>
+<body>
+<h1>OWIS Panel</h1>
+<p id="msg">Procesando…</p>
+<div id="acts" hidden>
+  <button id="send">Volver a OWIS Panel</button>
+  <button id="copy">Copiar código</button>
+</div>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var code = p.get("code") || "", state = p.get("state") || "", err = p.get("error") || "";
+  var ok = /^[A-Za-z0-9._~-]{1,512}$/;
+  var msg = document.getElementById("msg");
+  history.replaceState(null, "", location.pathname);
+  if (err) { msg.textContent = "Mercado Libre devolvió un error: " + err.replace(/[^A-Za-z0-9_ -]/g, ""); return; }
+  if (!ok.test(code) || !ok.test(state)) { msg.textContent = "Esta página solo sirve al volver de Mercado Libre."; return; }
+  msg.textContent = "Autorización recibida. Con OWIS Panel abierto, tocá «Volver a OWIS Panel».";
+  document.getElementById("acts").hidden = false;
+  document.getElementById("send").onclick = function () {
+    location.href = "http://127.0.0.1:47831/cb?code=" + encodeURIComponent(code) + "&state=" + encodeURIComponent(state);
+  };
+  document.getElementById("copy").onclick = function () {
+    navigator.clipboard.writeText("code=" + code + "&state=" + state);
+    msg.textContent = "Copiado. Pegalo en OWIS Panel.";
+  };
+})();
+</script>
+</body>
+</html>
